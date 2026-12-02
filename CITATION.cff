@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Pawnder: a chess coach that watches your real board, and speaks up when it matters"
+type: software
+authors:
+  - name: "Jih et al."
+year: 2026
+license: MIT
+repository-code: "https://github.com/FortakenJay/pawnder"

@@ -3,14 +3,15 @@ import pytest
 
 from coach.coach import Coach
 from coach.config import Settings
-from coach.engine import Engine
+from coach.judge import Judge
+from engines import EngineError
 
 
 @pytest.fixture(scope="module")
 def coach():
     try:
-        engine = Engine(time_s=0.2)
-    except FileNotFoundError:
+        engine = Judge.from_settings(time_s=0.2)
+    except EngineError:
         pytest.skip("Stockfish not installed")
     yield Coach(Settings.load(), engine, None)
     engine.close()

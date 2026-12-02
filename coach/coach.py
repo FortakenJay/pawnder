@@ -1,8 +1,8 @@
-"""The coach: decide whether a move is worth a word, then have Nemotron say it like a human.
+"""The coach: decide whether a move is worth a word, then have the AI say it like a human.
 
 The decision is the engine's alone: speak after the coached player's mistake (centipawn loss past a
 threshold, or a missed mate), or when the opponent's move sets up a real tactic against them. Every
-other move is met with silence. Nemotron only phrases the facts; if it is unreachable, a template
+other move is met with silence. The AI only phrases the facts; if it is unreachable, a template
 says the same thing.
 """
 
@@ -13,9 +13,10 @@ from dataclasses import dataclass, field
 
 import chess
 
+from ai import ChatClient
+
 from .config import Settings
-from .engine import Engine, Eval, san_line
-from .llm import Nemotron
+from .judge import Eval, Judge, san_line
 from .motifs import Motif, mistake_motifs, tactic_motifs
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ BLUNDER_CP = 300
 SERIOUS_THREATS = ("fork", "pin", "skewer", "discovered_attack", "back_rank_mate")
 
 LIVE_SYSTEM = """You are an over-the-board chess coach speaking quietly to a club player during a real game.
-You are given facts computed by the Stockfish engine. Reply with ONE short sentence (at most 25 words),
+You are given facts computed by a chess engine. Reply with ONE short sentence (at most 25 words),
 warm and direct, speaking to the player as "you".
 Rules:
 - Use only the moves, pieces and squares in the facts. Never invent moves, lines or evaluations.
@@ -86,14 +87,14 @@ class Threat:
 class Comment:
     kind: str  # "mistake" or "threat"
     text: str
-    facts: str  # exactly what Nemotron was given
+    facts: str  # exactly what the AI was given
     motifs: list[str]
-    source: str  # "nemotron" or "template"
+    source: str  # "ai" or "template"
     severity: str = ""
 
 
 class Coach:
-    def __init__(self, settings: Settings, engine: Engine, llm: Nemotron | None) -> None:
+    def __init__(self, settings: Settings, engine: Judge, llm: ChatClient | None) -> None:
         self.s = settings
         self.engine = engine
         self.llm = llm
@@ -223,8 +224,8 @@ class Coach:
         if self.llm is None:
             return fallback, "template"
         try:
-            text = self.llm.chat(self.s.fast_model, LIVE_SYSTEM, facts, max_tokens=300, temperature=0.6)
-            return text[:280], "nemotron"
+            text = self.llm.chat(LIVE_SYSTEM, facts, max_tokens=600, temperature=0.6)
+            return text[:280], "ai"
         except Exception as exc:
-            logger.warning("Nemotron unavailable (%s); using the template", exc)
+            logger.warning("AI unavailable (%s); using the template", exc)
             return fallback, "template"

@@ -1,7 +1,7 @@
 """Ties it together: positions in, coach messages, memory and a rendered screen out.
 
 `position()` only checks the FEN and returns at once (the vision loop must never wait). Engine
-analysis, the coach's decision and the Nemotron call run in order on one worker thread.
+analysis, the coach's decision and the AI call run in order on one worker thread.
 """
 
 from __future__ import annotations
@@ -17,12 +17,13 @@ from typing import Any
 import chess
 import chess.pgn
 
+from ai import ChatClient
+
 from .coach import Coach, Comment, side
 from .config import Settings
 from .display import Screen, render, to_bmp, to_png, white_share
-from .engine import Engine, Eval
 from .game import GameState
-from .llm import Nemotron
+from .judge import Eval, Judge
 from .memory import Memory
 
 logger = logging.getLogger(__name__)
@@ -47,13 +48,13 @@ class FeedItem:
     text: str
     severity: str = ""
     motifs: tuple[str, ...] = ()
-    source: str = ""  # "nemotron", "template" or "system"
+    source: str = ""  # "ai", "template" or "system"
     facts: str = ""
     at: float = 0.0
 
 
 class CoachService:
-    def __init__(self, settings: Settings, engine: Engine, llm: Nemotron | None, memory: Memory) -> None:
+    def __init__(self, settings: Settings, engine: Judge, llm: ChatClient | None, memory: Memory) -> None:
         self.s = settings
         self.engine = engine
         self.llm = llm
@@ -189,10 +190,12 @@ class CoachService:
                 "last_rejection": self.last_rejection,
                 "review": self.review,
                 "screen": asdict(self._screen),
-                "llm": {
+                "engine": self.engine.name,
+                "ai": {
                     "enabled": self.llm is not None,
-                    "fast_model": self.s.fast_model,
-                    "review_model": self.s.review_model,
+                    "provider": self.llm.config.provider.label if self.llm else "",
+                    "model": self.llm.config.model if self.llm else "",
+                    "review_model": self.llm.config.review_model if self.llm else "",
                 },
             }
 
@@ -297,7 +300,7 @@ class CoachService:
         with self.lock:
             if game_id == self.game_id:
                 self.review = text
-                self._post(len(self.game.board.move_stack), "", "review", text, "nemotron")
+                self._post(len(self.game.board.move_stack), "", "review", text, "ai")
 
     def _refresh(self) -> None:
         """Rebuild the e-paper screen; bump the version only if a pixel changed."""

@@ -12,7 +12,7 @@
 // WiFi mode
 // ===========================
 // Default: join the phone hotspot (wifi_config.h, gitignored; copy wifi_config.example.h).
-// The laptop stays online (Nemotron on Token Factory) and reaches this camera and the e-paper
+// The laptop stays online (for the AI that words the coach) and reaches this camera and the e-paper
 // display on the same network. The camera is then http://chesscam.local (or the IP printed below).
 // If the hotspot can't be joined within 20 s, the ESP32 falls back to its own open hotspot
 // "ChessCam" at http://192.168.4.1 (the old setup: the laptop has to join it and loses internet).

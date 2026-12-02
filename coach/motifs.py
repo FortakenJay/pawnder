@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import chess
 
-from .engine import Eval
+from .judge import Eval
 
 VALUE = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}
 SLIDERS = (chess.BISHOP, chess.ROOK, chess.QUEEN)
