@@ -29,6 +29,10 @@ coach:                       # Pawnder, the coach (python run.py coach)
   think_time_s: 0.4          # engine time per position for the coach
   db: coach.db               # the coach's memory of past games (SQLite)
 
+leak:                        # optional: links to LEAK, the training site (https://chess.jihbinluo.com)
+  url: https://chess.jihbinluo.com
+  username: ''               # your Chess.com username on LEAK; empty = no links
+
 # ---------------------------------------------------------------- camera and vision (tuned; rarely changed)
 
 camera:

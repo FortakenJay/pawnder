@@ -99,6 +99,9 @@
   .leak .label { color: var(--blunder-text); }
   #weak { margin-top: 6px; font: 400 30px/1.05 var(--display); text-transform: uppercase; }
   #weak.none { color: var(--fine); }
+  #drill { display: inline-block; margin-top: 12px; color: var(--bone); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  #drill:hover { border-bottom-color: var(--bone); }
+  #drill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   #reads { color: var(--fine); margin-top: 10px; }
   #reads:empty { display: none; }
 
@@ -174,6 +177,7 @@
     <div class="leak">
       <div class="label">Recurring weakness</div>
       <div id="weak" class="none">None yet</div>
+      <a id="drill" class="label" href="#" target="_blank" rel="noopener" hidden>Drill this on LEAK →</a>
       <div class="label" id="reads"></div>
     </div>
     <div class="block" id="reviewcard" hidden>
@@ -237,6 +241,9 @@ function render(s) {
   $("opening").textContent = s.opening || "";
   $("weak").textContent = s.weakness || "None yet";
   $("weak").classList.toggle("none", !s.weakness);
+  const drill = s.leak && s.leak.drill_url;
+  $("drill").hidden = !drill;
+  if (drill) $("drill").href = drill;
   $("reads").textContent = s.rejected ? `${s.rejected} bad camera read${s.rejected === 1 ? "" : "s"} ignored · last: ${s.last_rejection}` : "";
   $("models").textContent = `${s.engine} judges · ` + (s.ai.enabled ? `${s.ai.provider} explains (${s.ai.model})` : "no AI key: template comments");
   setSide(s.player);

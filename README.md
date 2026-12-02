@@ -172,7 +172,7 @@ Measured, with the conditions. Details and dates: [Testing](docs/humans/Testing.
 | Synthetic 16-move game at about 1 frame per second | 16 of 16 read, 94% without asking |
 | The 2026-12-02 refactor (engine socket, AI socket, coach merged in) | All 12 recorded sessions replay byte-identical to the code before it |
 | The example home-made engine, judging the demo games through the coach | Finds the same knight fork Stockfish does |
-| Test suite | 117 tests; no camera, key or network needed |
+| Test suite | 135 tests; no camera, key or network needed |
 
 ## Limitations
 
@@ -189,18 +189,20 @@ Measured, with the conditions. Details and dates: [Testing](docs/humans/Testing.
   and the others are tested against canned responses; check yours with `python run.py ai check`.
 - **No post-game review yet.** The plumbing is there and nothing writes it.
 
-## Pawnder and Chess YOLO Vision
+## Three projects, one loop
 
-Pawnder is [Chess YOLO Vision](https://github.com/FortakenJay/chess-yolo-vision) plus a coach. Two repos, one line between them.
-
-| Repo | What it is | Pick it when |
+| Project | Job | Link to the next |
 |---|---|---|
-| [Chess YOLO Vision](https://github.com/FortakenJay/chess-yolo-vision) | The eyes. The camera reads the game; an engine you can swap shows its evaluation; a PGN comes out | You want the board read, or you are plugging in your own engine |
-| **Pawnder** (this one) | The eyes, plus the coach: it decides when to speak, an AI words it, an e-paper screen shows it | You want to be coached while you play |
+| [Chess YOLO Vision](https://github.com/FortakenJay/chess-yolo-vision) | The eyes. The camera reads the game; an engine you can swap shows its evaluation; a PGN comes out | Posts each move to the coach here |
+| **Pawnder** (this one) | The voice. That same code plus a coach that speaks up when you blunder and remembers what you keep missing | The page links the weakness you keep repeating to LEAK's drill for that tactic (`leak.username`) |
+| [LEAK](https://chess.jihbinluo.com) | The trainer. Finds where a player's rating leaks across their games, then drills those positions | Reviews any PGN you paste, so a game from this board gets the same treatment as an online one |
 
-The `chessreader/`, `engines/` and `ai/` folders are the same files in both repos. Pawnder adds
-`coach/`, the e-paper firmware and the pages about them. A fix to the shared folders is made in
-Chess YOLO Vision first and copied here.
+The club plays on a real board. The camera writes the game down. The coach says the one thing that
+mattered. LEAK turns the pattern into practice.
+
+The `chessreader/`, `engines/` and `ai/` folders are the same files in Pawnder and Chess YOLO
+Vision. Pawnder adds `coach/`, the e-paper firmware and the pages about them. A fix to the shared
+folders is made in Chess YOLO Vision first and copied here.
 
 ## Fork it
 

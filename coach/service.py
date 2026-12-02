@@ -18,6 +18,7 @@ import chess
 import chess.pgn
 
 from ai import ChatClient
+from chessreader.leak import drill_url, review_url
 
 from .coach import Coach, Comment, side
 from .config import Settings
@@ -186,6 +187,11 @@ class CoachService:
                 "evals": self.evals,
                 "feed": [asdict(f) for f in self.feed[-30:]],
                 "weakness": weakness.sentence() if weakness else None,
+                # LEAK drills the player's own positions with that tactic; None when no username is set
+                "leak": {
+                    "drill_url": drill_url(self.s.leak, weakness.motif) if weakness else None,
+                    "review_url": review_url(self.s.leak),
+                },
                 "rejected": self.rejected,
                 "last_rejection": self.last_rejection,
                 "review": self.review,

@@ -6,7 +6,7 @@
 python -m pytest -q
 ```
 
-No camera, no AI key and no network needed. 117 tests. The coach tests that need Stockfish skip
+No camera, no AI key and no network needed. 135 tests. The coach tests that need Stockfish skip
 when it isn't installed; the home-made-engine tests always run.
 
 | File | Covers |

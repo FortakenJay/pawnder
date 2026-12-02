@@ -6,13 +6,20 @@ The rest of the `coach:` block belongs to the coach and is read here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, Field
 
-from chessreader.settings import DEFAULT_CONFIG, AiSettings, EngineSettings, load_settings, resolve_path
+from chessreader.settings import (
+    DEFAULT_CONFIG,
+    AiSettings,
+    EngineSettings,
+    LeakSettings,
+    load_settings,
+    resolve_path,
+)
 
 
 class CoachOptions(BaseModel):
@@ -33,6 +40,7 @@ class Settings:
     mistake_cp: int
     threat_cp: int
     db_path: Path
+    leak: LeakSettings = field(default_factory=LeakSettings)  # links to the training site; off without a username
 
     @classmethod
     def load(cls, config_path: str | Path = DEFAULT_CONFIG) -> Settings:
@@ -47,4 +55,5 @@ class Settings:
             mistake_cp=own.mistake_cp,
             threat_cp=own.threat_cp,
             db_path=resolve_path(own.db),
+            leak=cfg.leak,
         )

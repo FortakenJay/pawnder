@@ -60,3 +60,25 @@ def test_player_endpoint_rejects_unknown_sides(service):
     assert client.post("/player", json={"player": "both"}).json() == {"player": "both"}
     assert client.post("/player", json={"player": "purple"}).status_code == 422
     assert client.get("/api/state").json()["player"] == "both"
+
+
+def test_a_recurring_weakness_links_to_its_drill_on_leak(service):
+    """Two games with the same knight fork: the page gets a link to LEAK's fork drill for that player."""
+    from dataclasses import replace
+
+    from chessreader.settings import LeakSettings
+
+    assert service.state()["leak"] == {"drill_url": None, "review_url": None}  # no username: no links
+
+    service.s = replace(service.s, leak=LeakSettings(username="SakenEtAl"))
+    for _ in range(2):
+        service.new_game(player="white", fen=FORK)
+        play(service, "h3")
+        service.end_game("0-1")
+    deadline = time.time() + 15
+    while service.memory.top_weakness() is None:
+        assert time.time() < deadline, "the mistakes were never stored"
+        time.sleep(0.05)
+    leak = service.state()["leak"]
+    assert leak["drill_url"] == "https://chess.jihbinluo.com/drill/sakenetal?order=worst&motif=fork"
+    assert leak["review_url"] == "https://chess.jihbinluo.com/review/sakenetal"

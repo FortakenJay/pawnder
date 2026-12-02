@@ -56,7 +56,7 @@ And around them:
 | `config.yaml` | Every setting, commented. `engine`, `ai` and `coach` are at the top |
 | `.env.example` | Copy to `.env` for your AI key |
 | `firmware/` | The two Arduino sketches: camera and e-paper |
-| `tests/` | 117 tests. `tests/test_engines.py` is the one about your engine |
+| `tests/` | 135 tests. `tests/test_engines.py` is the one about your engine |
 | `docs/` | This wiki. `docs/humans/` for people, `docs/llm/` for coding agents |
 | `graphify-out/` | A graph of the codebase: `GRAPH_REPORT.md` lists the hubs, `graph.html` is clickable |
 | `.claude/skills/`, `.agents/skills/` | Skills for coding agents: project tasks and UI/UX review |

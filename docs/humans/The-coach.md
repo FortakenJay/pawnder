@@ -50,7 +50,7 @@ python -m coach replay coach/data/demo3_queens_gambit.pgn --url http://localhost
 | Header | Which engine judges and which AI explains. **Coaching** White / Black / Both. **Replay demo**. **End game**. **Voice** (the browser reads comments aloud) |
 | Board | The position as the coach has it, last move tinted, flipped when coaching Black. Eval bar, eval number, opening name, eval graph |
 | The big line | The coach's latest sentence |
-| Recurring weakness | The tactic you keep falling for, from memory. Under it, how many camera misreads were ignored |
+| Recurring weakness | The tactic you keep falling for, from memory. With `leak.username` set, a **Drill this on LEAK** link opens your own positions with that tactic on the training site. Under it, how many camera misreads were ignored |
 | Coach feed | Every comment, newest first. Each has an **Engine facts sent to the AI** fold: the exact input the sentence was written from |
 | E-paper screen | The same 800×480 image the ESP32 displays |
 

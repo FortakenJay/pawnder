@@ -26,7 +26,7 @@ e-paper change. Settings: `coach.config.Settings.load()`.
 ## HTTP (`server.py`)
 
 `/position` `/game/new` `/game/end` `/player` (inputs) · `/api/state` `/board.svg` `/display.png`
-`/api/demos` `/replay` `/` (page) · `/display.bmp` `/display/version` (ESP32). `state()["engine"]`
+`/api/demos` `/replay` `/` (page) · `/display.bmp` `/display/version` (ESP32). `state()["leak"]` is `{drill_url, review_url}` (None without `leak.username`); the page shows the drill link under the recurring weakness. `state()["engine"]`
 is the engine's name; `state()["ai"]` is `{enabled, provider, model, review_model}`; the page reads both.
 
 ## Gotchas

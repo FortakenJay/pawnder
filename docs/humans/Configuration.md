@@ -47,6 +47,13 @@ Manual: [Pick your AI](Pick-your-AI.md). Check it with `python run.py ai check`.
 
 `url` and `player` are read by the camera; the other four by the coach itself (`coach/config.py`).
 
+## leak — optional links to the training site
+
+| Key | Default | Meaning |
+|---|---|---|
+| `url` | `https://chess.jihbinluo.com` | Where LEAK lives |
+| `username` | `''` | Your Chess.com username on LEAK. When set, the coach's page links your recurring weakness to LEAK's drill for that tactic, and the camera's log names the LEAK page to paste a finished game into. Empty: no links. Nothing is ever sent |
+
 ## camera
 
 | Key | Default | Meaning |
