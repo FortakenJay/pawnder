@@ -147,8 +147,8 @@
     <button id="voice" aria-pressed="false">Voice off</button>
   </div>
 </header>
-<p class="label" id="offline" role="status" hidden>Can't reach the coach server. In the pawnder folder run
-  <code>.venv/bin/python -m coach serve</code>, then open <code>http://localhost:8000</code>.</p>
+<p class="label" id="offline" role="status" hidden>Can't reach the coach server. In the project folder run
+  <code>python run.py coach</code>, then open <code>http://localhost:8000</code>.</p>
 <main>
   <section>
     <div class="boardwrap">
@@ -177,7 +177,7 @@
       <div class="label" id="reads"></div>
     </div>
     <div class="block" id="reviewcard" hidden>
-      <div class="label">Post-game review · Nemotron Ultra</div>
+      <div class="label">Post-game review</div>
       <div id="review"></div>
     </div>
     <div class="block">
@@ -238,7 +238,7 @@ function render(s) {
   $("weak").textContent = s.weakness || "None yet";
   $("weak").classList.toggle("none", !s.weakness);
   $("reads").textContent = s.rejected ? `${s.rejected} bad camera read${s.rejected === 1 ? "" : "s"} ignored · last: ${s.last_rejection}` : "";
-  $("models").textContent = s.llm.enabled ? `live ${s.llm.fast_model} · review ${s.llm.review_model}` : "Nemotron off (no key): template comments";
+  $("models").textContent = `${s.engine} judges · ` + (s.ai.enabled ? `${s.ai.provider} explains (${s.ai.model})` : "no AI key: template comments");
   setSide(s.player);
   graph(s.evals);
 
@@ -259,7 +259,7 @@ function render(s) {
   $("feed").innerHTML = [...feed].reverse().map((f) => `<li class="${f.kind} ${f.severity}">
       <div class="label">${esc([f.label || f.kind, f.severity, f.source, ...f.motifs.map((m) => m.replace(/_/g, " "))].filter(Boolean).join(" · "))}</div>
       <div class="text">${moves(f.text)}</div>
-      ${f.facts ? `<details><summary>Engine facts sent to Nemotron</summary><pre>${esc(f.facts)}</pre></details>` : ""}
+      ${f.facts ? `<details><summary>Engine facts sent to the AI</summary><pre>${esc(f.facts)}</pre></details>` : ""}
     </li>`).join("");
   $("reviewcard").hidden = !s.review;
   $("review").innerHTML = s.review ? moves(s.review) : "";

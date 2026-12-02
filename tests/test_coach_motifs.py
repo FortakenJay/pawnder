@@ -1,8 +1,9 @@
 import chess
 import pytest
 
-from coach.engine import Engine
+from coach.judge import Judge
 from coach.motifs import label, mistake_motifs, tactic_motifs
+from engines import EngineError
 
 
 def tags(fen: str, san: str, line: list[str] | None = None) -> set[str]:
@@ -52,8 +53,8 @@ def test_labels():
 @pytest.fixture(scope="module")
 def engine():
     try:
-        e = Engine(time_s=0.2)
-    except FileNotFoundError:
+        e = Judge.from_settings(time_s=0.2)
+    except EngineError:
         pytest.skip("Stockfish not installed")
     yield e
     e.close()

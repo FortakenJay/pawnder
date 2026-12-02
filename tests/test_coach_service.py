@@ -5,10 +5,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from coach.config import Settings
-from coach.engine import Engine
+from coach.judge import Judge
 from coach.memory import Memory
 from coach.server import create_app
 from coach.service import CoachService
+from engines import EngineError
 
 FORK = "4k3/8/8/8/3n4/8/7P/R3K3 w Q - 0 1"  # White to move; h3?? allows Nc2+
 
@@ -16,8 +17,8 @@ FORK = "4k3/8/8/8/3n4/8/7P/R3K3 w Q - 0 1"  # White to move; h3?? allows Nc2+
 @pytest.fixture
 def service(tmp_path):
     try:
-        engine = Engine(time_s=0.2)
-    except FileNotFoundError:
+        engine = Judge.from_settings(time_s=0.2)
+    except EngineError:
         pytest.skip("Stockfish not installed")
     yield CoachService(Settings.load(), engine, None, Memory(tmp_path / "coach.db"))
     engine.close()

@@ -1,1 +1,1 @@
-"""Pawnder, an over-the-board chess coach: Stockfish judges, Nemotron explains, an e-paper screen shows it."""
+"""Pawnder, an over-the-board chess coach: the engine judges, the AI explains, an e-paper screen shows it."""

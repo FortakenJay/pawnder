@@ -1,10 +1,8 @@
-"""Command line.
+"""The coach's command line. `python run.py coach ...` is the same thing.
 
-python -m coach serve                        # server on :8000 (vision posts here; ESP32 polls here)
-python -m coach serve --replay coach/data/demo1_fried_liver.pgn   # + feed a PGN in-process
-python -m coach replay game.pgn --url http://localhost:8000   # feed a running server over HTTP
-python -m coach models                       # Nemotron models your Token Factory key can use
-python -m coach ping                         # one live-comment call, to check key + model
+python run.py coach                      # server on :8000 (the camera posts here; the e-paper polls here)
+python run.py coach --replay coach/data/demo2_sicilian.pgn --player black    # no camera: feed a demo game
+python -m coach replay game.pgn --url http://localhost:8000    # feed a running server over HTTP
 """
 
 from __future__ import annotations
@@ -15,9 +13,10 @@ import socket
 import threading
 from pathlib import Path
 
+import ai
+
 from .config import Settings
-from .engine import Engine
-from .llm import Nemotron
+from .judge import Judge
 from .memory import Memory
 from .replay import HttpFeed, replay
 from .service import CoachService
@@ -26,11 +25,14 @@ logger = logging.getLogger("coach")
 
 
 def build_service(settings: Settings) -> CoachService:
-    engine = Engine(settings.stockfish_path, settings.engine_time_s)
-    llm = Nemotron(settings) if settings.llm_enabled else None
+    judge = Judge.from_settings(settings.engine, settings.engine_time_s)
+    a = settings.ai
+    llm, why_off = ai.connect(a.provider, a.model, a.review_model, a.base_url, a.timeout_s)
     if llm is None:
-        logger.warning("NEBIUS_API_KEY / NEBIUS_BASE_URL / NEMOTRON_FAST_MODEL not set: template comments only")
-    return CoachService(settings, engine, llm, Memory(settings.db_path))
+        logger.warning("AI off (%s). The coach still talks, in template sentences", why_off)
+    else:
+        logger.info("AI: %s", llm.label)
+    return CoachService(settings, judge, llm, Memory(settings.db_path))
 
 
 def lan_ip() -> str:
@@ -46,9 +48,15 @@ def lan_ip() -> str:
 def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
     import uvicorn
 
+    from engines import EngineError
+
     from .server import create_app
 
-    service = build_service(settings)
+    try:
+        service = build_service(settings)
+    except EngineError as exc:
+        logger.error("%s", exc)
+        return 1
     if args.replay:
         threading.Thread(
             target=replay,
@@ -68,43 +76,14 @@ def cmd_replay(args: argparse.Namespace, _settings: Settings) -> int:
     return 0
 
 
-def cmd_models(_args: argparse.Namespace, settings: Settings) -> int:
-    if not settings.api_key or not settings.base_url:
-        print("Set NEBIUS_API_KEY and NEBIUS_BASE_URL in .env first")
-        return 1
-    ids = Nemotron(settings).models()
-    nemotron = [m for m in ids if "nemotron" in m.lower()]
-    print("\n".join(nemotron or ids))
-    return 0
-
-
-def cmd_ping(_args: argparse.Namespace, settings: Settings) -> int:
-    if not settings.llm_enabled:
-        print("Set NEBIUS_API_KEY, NEBIUS_BASE_URL and NEMOTRON_FAST_MODEL in .env first")
-        return 1
-    from .coach import LIVE_SYSTEM
-
-    llm = Nemotron(settings)
-    facts = (
-        "Situation: the player (White) just made a blunder.\nMove played: 1. h3\n"
-        "Engine's best move instead: Kf2\nOpponent's strongest reply now: Nc2+ Ke2 Nxa1\n"
-        "Tactic on the board: Nc2+: the knight attacks the rook on a1 and the king on e1 at once"
-    )
-    for model in (settings.fast_model, settings.review_model):
-        if model:
-            text = llm.chat(model, LIVE_SYSTEM, facts, max_tokens=400)
-            print(f"{model} ({llm.last_latency_s:.1f}s): {text}")
-    return 0
-
-
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, config: str | Path | None = None) -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S"
     )
-    p = argparse.ArgumentParser(prog="python -m coach", description="Pawnder, an over-the-board chess coach")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    p = argparse.ArgumentParser(prog="python run.py coach", description="Pawnder, an over-the-board chess coach")
+    sub = p.add_subparsers(dest="cmd")
 
-    s = sub.add_parser("serve", help="run the coach server")
+    s = sub.add_parser("serve", help="run the coach server (the default)")
     s.add_argument("--host", default="0.0.0.0", help="0.0.0.0 so the ESP32 can reach it on the hotspot")
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--replay", help="also feed this PGN in-process")
@@ -116,15 +95,17 @@ def main(argv: list[str] | None = None) -> int:
     for q in (s, r):
         q.add_argument("--interval", type=float, default=4.0, help="seconds between moves")
         q.add_argument("--noise", type=float, default=0.0, help="chance of a misread before each move")
-        q.add_argument("--player", choices=("white", "black", "both"), help="side to coach (default: .env)")
+        q.add_argument("--player", choices=("white", "black", "both"), help="side to coach (default: config.yaml)")
 
-    sub.add_parser("models", help="list Nemotron models on Token Factory")
-    sub.add_parser("ping", help="test the Nemotron key and models")
-
+    argv = list(argv or [])
+    if not argv or argv[0] not in ("serve", "replay", "-h", "--help"):
+        argv = ["serve", *argv]  # `run.py coach --replay x.pgn` means serve
     args = p.parse_args(argv)
-    commands = {"serve": cmd_serve, "replay": cmd_replay, "models": cmd_models, "ping": cmd_ping}
-    return commands[args.cmd](args, Settings.load())
+    settings = Settings.load(config) if config else Settings.load()
+    return {"serve": cmd_serve, "replay": cmd_replay}[args.cmd](args, settings)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import sys
+
+    raise SystemExit(main(sys.argv[1:]))

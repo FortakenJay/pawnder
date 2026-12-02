@@ -1,49 +1,50 @@
-"""Settings from the environment (.env at the repo root). Nothing secret or model-specific is hardcoded."""
+"""The coach's settings, read from the same config.yaml as the camera. Secrets stay in .env.
+
+The camera's settings model (chessreader/settings.py) knows only `coach.url` and `coach.player`.
+The rest of the `coach:` block belongs to the coach and is read here.
+"""
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from dotenv import load_dotenv
+import yaml
+from pydantic import BaseModel, Field
 
-ROOT = Path(__file__).resolve().parent.parent
+from chessreader.settings import DEFAULT_CONFIG, AiSettings, EngineSettings, load_settings, resolve_path
+
+
+class CoachOptions(BaseModel):
+    """The coach's part of the `coach:` block in config.yaml."""
+
+    mistake_cp: int = 150  # speak when a move loses at least this many centipawns (300+ is a blunder)
+    threat_cp: int = 250  # warn when the opponent threatens to win at least this much
+    think_time_s: float = Field(0.4, gt=0)  # engine time per position
+    db: str = "coach.db"  # memory of past games
 
 
 @dataclass(frozen=True)
 class Settings:
-    api_key: str
-    base_url: str
-    fast_model: str  # live comments: Nemotron Super/Nano
-    review_model: str  # post-game review: Nemotron Ultra
-    stockfish_path: str
+    engine: EngineSettings  # which engine judges (config.yaml: engine)
+    ai: AiSettings  # which AI words the comments (config.yaml: ai; the key is in .env)
     engine_time_s: float
-    player: str  # side being coached: white, black or both
+    player: str  # side being coached at startup: white, black or both
     mistake_cp: int
     threat_cp: int
     db_path: Path
-    tavily_key: str
-
-    @property
-    def llm_enabled(self) -> bool:
-        return bool(self.api_key and self.base_url and self.fast_model)
 
     @classmethod
-    def load(cls) -> Settings:
-        load_dotenv(ROOT / ".env")
-        env = os.environ.get
-        db = Path(env("COACH_DB") or "coach.db")
+    def load(cls, config_path: str | Path = DEFAULT_CONFIG) -> Settings:
+        cfg = load_settings(config_path)
+        raw = yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
+        own = CoachOptions(**{k: v for k, v in (raw.get("coach") or {}).items() if k in CoachOptions.model_fields})
         return cls(
-            api_key=env("NEBIUS_API_KEY", ""),
-            base_url=env("NEBIUS_BASE_URL", "").rstrip("/"),
-            fast_model=env("NEMOTRON_FAST_MODEL", ""),
-            review_model=env("NEMOTRON_REVIEW_MODEL", ""),
-            stockfish_path=env("STOCKFISH_PATH", ""),
-            engine_time_s=float(env("ENGINE_TIME_S") or 0.4),
-            player=(env("COACH_PLAYER") or "white").lower(),
-            mistake_cp=int(env("COACH_MISTAKE_CP") or 150),
-            threat_cp=int(env("COACH_THREAT_CP") or 250),
-            db_path=db if db.is_absolute() else ROOT / db,
-            tavily_key=env("TAVILY_API_KEY", ""),
+            engine=cfg.engine,
+            ai=cfg.ai,
+            engine_time_s=own.think_time_s,
+            player=cfg.coach.player or "white",
+            mistake_cp=own.mistake_cp,
+            threat_cp=own.threat_cp,
+            db_path=resolve_path(own.db),
         )
