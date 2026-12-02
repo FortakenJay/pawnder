@@ -194,8 +194,8 @@ Measured, with the conditions. Details and dates: [Testing](docs/humans/Testing.
 | Project | Job | Link to the next |
 |---|---|---|
 | [Chess YOLO Vision](https://github.com/FortakenJay/chess-yolo-vision) | The eyes. The camera reads the game; an engine you can swap shows its evaluation; a PGN comes out | Posts each move to the coach here |
-| **Pawnder** (this one) | The voice. That same code plus a coach that speaks up when you blunder and remembers what you keep missing | The page links the weakness you keep repeating to LEAK's drill for that tactic (`leak.username`) |
-| [LEAK](https://chess.jihbinluo.com) | The trainer. Finds where a player's rating leaks across their games, then drills those positions | Reviews any PGN you paste, so a game from this board gets the same treatment as an online one |
+| **Pawnder** (this one) | The voice. That same code plus a coach that speaks up when you blunder and remembers what you keep missing | The page links the weakness you keep repeating to LEAK's drill for that tactic, and after a game offers its PGN for LEAK's Board games page (`leak.username`) |
+| [LEAK](https://chess.jihbinluo.com) | The trainer. Finds where a player's rating leaks across their games, then drills those positions | Its Board games page analyses PGNs from the board and stores them next to your Chess.com games, so board games count in your diagnosis and drills |
 
 The club plays on a real board. The camera writes the game down. The coach says the one thing that
 mattered. LEAK turns the pattern into practice.

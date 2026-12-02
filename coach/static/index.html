@@ -101,6 +101,12 @@
   #weak.none { color: var(--fine); }
   #drill { display: inline-block; margin-top: 12px; color: var(--bone); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
   #drill:hover { border-bottom-color: var(--bone); }
+  #addgame { border-left-color: var(--accent); }
+  #addgame .label:first-child { color: var(--accent); }
+  .addtext { margin: 6px 0 10px; color: var(--muted); max-width: 52ch; }
+  .link { display: inline-block; margin-right: 18px; color: var(--bone); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .link:hover { border-bottom-color: var(--bone); }
+  .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   #drill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   #reads { color: var(--fine); margin-top: 10px; }
   #reads:empty { display: none; }
@@ -178,6 +184,12 @@
       <div class="label">Recurring weakness</div>
       <div id="weak" class="none">None yet</div>
       <a id="drill" class="label" href="#" target="_blank" rel="noopener" hidden>Drill this on LEAK →</a>
+    </div>
+    <div class="leak" id="addgame" hidden>
+      <div class="label">This game</div>
+      <p class="addtext">Save the PGN, then add it to your LEAK library so it counts in your diagnosis.</p>
+      <a class="label link" href="/game.pgn" download>Save PGN ↓</a>
+      <a class="label link" id="importlink" href="#" target="_blank" rel="noopener">Add it on LEAK →</a>
       <div class="label" id="reads"></div>
     </div>
     <div class="block" id="reviewcard" hidden>
@@ -244,6 +256,9 @@ function render(s) {
   const drill = s.leak && s.leak.drill_url;
   $("drill").hidden = !drill;
   if (drill) $("drill").href = drill;
+  const importUrl = s.leak && s.leak.import_url;
+  $("addgame").hidden = !(importUrl && s.result && s.ply > 0);
+  if (importUrl) $("importlink").href = importUrl;
   $("reads").textContent = s.rejected ? `${s.rejected} bad camera read${s.rejected === 1 ? "" : "s"} ignored · last: ${s.last_rejection}` : "";
   $("models").textContent = `${s.engine} judges · ` + (s.ai.enabled ? `${s.ai.provider} explains (${s.ai.model})` : "no AI key: template comments");
   setSide(s.player);

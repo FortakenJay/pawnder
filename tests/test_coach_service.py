@@ -68,7 +68,11 @@ def test_a_recurring_weakness_links_to_its_drill_on_leak(service):
 
     from chessreader.settings import LeakSettings
 
-    assert service.state()["leak"] == {"drill_url": None, "review_url": None}  # no username: no links
+    assert service.state()["leak"] == {
+        "drill_url": None,
+        "review_url": None,
+        "import_url": None,
+    }  # no username: no links
 
     service.s = replace(service.s, leak=LeakSettings(username="SakenEtAl"))
     for _ in range(2):
@@ -82,3 +86,26 @@ def test_a_recurring_weakness_links_to_its_drill_on_leak(service):
     leak = service.state()["leak"]
     assert leak["drill_url"] == "https://chess.jihbinluo.com/drill/sakenetal?order=worst&motif=fork"
     assert leak["review_url"] == "https://chess.jihbinluo.com/review/sakenetal"
+
+
+def test_a_finished_game_can_be_saved_for_leak(service):
+    """GET /game.pgn gives a dated PGN that LEAK's Board games page can read."""
+    from dataclasses import replace
+
+    from chessreader.settings import LeakSettings
+
+    service.s = replace(service.s, leak=LeakSettings(username="SakenEtAl"))
+    service.new_game(player="white", fen=FORK)
+    play(service, "h3")
+    service.end_game("0-1")
+    assert service.state()["leak"]["import_url"] == "https://chess.jihbinluo.com/import/sakenetal"
+
+    response = TestClient(create_app(service)).get("/game.pgn")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/x-chess-pgn")
+    assert "attachment" in response.headers["content-disposition"]
+    text = response.text
+    assert '[Result "0-1"]' in text
+    assert f'[Date "{service.started_at:%Y.%m.%d}"]' in text
+    assert '[Time "' in text
+    assert "1. h3" in text

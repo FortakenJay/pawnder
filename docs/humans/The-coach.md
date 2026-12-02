@@ -51,6 +51,7 @@ python -m coach replay coach/data/demo3_queens_gambit.pgn --url http://localhost
 | Board | The position as the coach has it, last move tinted, flipped when coaching Black. Eval bar, eval number, opening name, eval graph |
 | The big line | The coach's latest sentence |
 | Recurring weakness | The tactic you keep falling for, from memory. With `leak.username` set, a **Drill this on LEAK** link opens your own positions with that tactic on the training site. Under it, how many camera misreads were ignored |
+| This game | After the game, with `leak.username` set: **Save PGN** and **Add it on LEAK**, which opens the Board games page that puts the game in your library |
 | Coach feed | Every comment, newest first. Each has an **Engine facts sent to the AI** fold: the exact input the sentence was written from |
 | E-paper screen | The same 800×480 image the ESP32 displays |
 
@@ -93,6 +94,7 @@ Anything that can post a FEN can drive the coach: the camera here, a DGT board, 
 | `POST /game/new {"white", "black", "player", "fen"}` | The camera, at game start (`player`: white, black or both) |
 | `POST /game/end {"result": "1-0"}` | The camera, at game end. Checkmate and stalemate end the game on their own |
 | `POST /player {"player": "black"}` | The page's side picker: coach that side from the next move on |
+| `GET /game.pgn` | The current game as a PGN file, for LEAK's Board games page |
 | `GET /display.bmp`, `GET /display/version` | The e-paper ESP32 |
 | `GET /`, `GET /api/state`, `GET /board.svg`, `GET /display.png` | The web page |
 | `GET /api/demos`, `POST /replay {"pgn", "interval", "noise"}` | The page's Replay demo button |

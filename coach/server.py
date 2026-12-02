@@ -3,6 +3,7 @@
 POST /position {"fen": ...}       after each move vision detects
 POST /game/new, POST /game/end    start / finish a game
 POST /player {"player": ...}     coach white, black or both (the web page's picker)
+GET  /game.pgn                    the current game as a PGN file (for LEAK's Board games page)
 GET  /display.bmp                 the e-paper screen, 1-bit 800x480
 GET  /display/version             changes only when that screen does
 GET  /                            the coach's web page (board, eval, feed, voice)
@@ -127,6 +128,18 @@ def create_app(service: CoachService, on_shutdown=None) -> FastAPI:  # noqa: C90
     @app.get("/display.bmp")
     def display_bmp() -> Response:
         return Response(service.bmp(), media_type="image/bmp", headers={"Cache-Control": "no-store"})
+
+    @app.get("/game.pgn")
+    def game_pgn() -> Response:
+        """The current game as a PGN file, for LEAK's Board games page."""
+        with service.lock:
+            game = service.pgn()
+            stamp = service.started_at.strftime("%Y%m%d_%H%M%S")
+        return Response(
+            str(game) + "\n",
+            media_type="application/x-chess-pgn",
+            headers={"Content-Disposition": f'attachment; filename="pawnder_{stamp}.pgn"', "Cache-Control": "no-store"},
+        )
 
     @app.get("/display.png")
     def display_png() -> Response:

@@ -12,13 +12,14 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from typing import Any
 
 import chess
 import chess.pgn
 
 from ai import ChatClient
-from chessreader.leak import drill_url, review_url
+from chessreader.leak import drill_url, import_url, review_url
 
 from .coach import Coach, Comment, side
 from .config import Settings
@@ -69,6 +70,7 @@ class CoachService:
         self.game_id = 0
         self.player = settings.player
         self.white, self.black = "White", "Black"
+        self.started_at = datetime.now()
         self.result: str | None = None
         self.feed: list[FeedItem] = []
         self.evals: list[int] = []  # White's clamped eval after each analysed ply
@@ -95,6 +97,7 @@ class CoachService:
             self.white, self.black = white or "White", black or "Black"
             self.player = (player or self.player).lower()  # the side picked last carries over
             self.result, self.review = None, None
+            self.started_at = datetime.now()
             self.game_id = self.memory.start_game(self.white, self.black, self.player)
             self.feed, self.evals, self.last_eval, self.opening = [], [], None, ""
             self.rejected, self.last_rejection = 0, ""
@@ -162,6 +165,9 @@ class CoachService:
         game = chess.pgn.Game.from_board(self.game.board)
         game.headers.update({"White": self.white, "Black": self.black, "Result": self.result or "*"})
         game.headers["Event"] = "Over-the-board game"
+        game.headers["Site"] = "Pawnder"
+        game.headers["Date"] = self.started_at.strftime("%Y.%m.%d")  # LEAK dates the game from these
+        game.headers["Time"] = self.started_at.strftime("%H:%M:%S")
         return game
 
     def state(self) -> dict:
@@ -191,6 +197,8 @@ class CoachService:
                 "leak": {
                     "drill_url": drill_url(self.s.leak, weakness.motif) if weakness else None,
                     "review_url": review_url(self.s.leak),
+                    # LEAK's Board games page takes the PGN from GET /game.pgn into the library
+                    "import_url": import_url(self.s.leak),
                 },
                 "rejected": self.rejected,
                 "last_rejection": self.last_rejection,
