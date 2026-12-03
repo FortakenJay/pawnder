@@ -172,7 +172,7 @@ Measured, with the conditions. Details and dates: [Testing](docs/humans/Testing.
 | Synthetic 16-move game at about 1 frame per second | 16 of 16 read, 94% without asking |
 | The 2026-12-02 refactor (engine socket, AI socket, coach merged in) | All 12 recorded sessions replay byte-identical to the code before it |
 | The example home-made engine, judging the demo games through the coach | Finds the same knight fork Stockfish does |
-| Test suite | 135 tests; no camera, key or network needed |
+| Test suite | 138 tests; no camera, key or network needed |
 
 ## Limitations
 
